@@ -120,8 +120,8 @@ function md(t,img){
  if(img&&img.d)o+='<span class="im"><img src="'+img.d+'">'+(img.m||[]).map(r=>'<i style="left:'+r[0]+'%;top:'+r[1]+'%;width:'+r[2]+'%;height:'+r[3]+'%"></i>').join('')+'</span>';
  return{h:o,f:fn.join('\n')}}
 function home(a){a.innerHTML=`<h1><span class="hl">بطاقاتي</span></h1><div class="bar"><button class="btn g" onclick="nf()">+ مجلد جديد</button><button class="btn" onclick="bk()">نسخة احتياطية</button><button class="btn" onclick="rsm()">استرجاع</button></div>`+
- (S.f.length?S.f.map(f=>`<div class="row"><b onclick="of('${f.id}')">📁 ${e(f.n)}</b><span>${f.p.length} صفحة</span></div>`).join(''):'<p>ابدأ بمجلد لكل مادة، مثل «أسانيد».</p>')}
-function fold(a){const f=F();a.innerHTML=`<div class="bar"><button class="btn" onclick="go('h')">→ رجوع</button><button class="btn" onclick="rf()">✎ اسم المجلد</button><button class="btn r" onclick="df()">حذف</button></div><h1><span class="hl">${e(f.n)}</span></h1><div class="bar"><button class="btn g" onclick="ap('t','s')">+ قالب صغير</button><button class="btn g" onclick="ap('t','m')">+ قالب متوسط</button><button class="btn g" onclick="ap('t','l')">+ قالب كبير</button><button class="btn o" onclick="ap('c')">+ صفحة مخصصة</button><button class="btn" onclick="ai()">⇪ استيراد من Anki</button></div>`+
+ (S.f.length?S.f.map(f=>`<div class="row"><b onclick="of('${f.id}')">📁 ${e(f.n)}</b><span>${f.p.length} صفحة</span><span>${rbad(f)}</span></div>`).join(''):'<p>ابدأ بمجلد لكل مادة، مثل «أسانيد».</p>')}
+function fold(a){const f=F();a.innerHTML=`<div class="bar"><button class="btn" onclick="go('h')">→ رجوع</button><button class="btn" onclick="rf()">✎ اسم المجلد</button><button class="btn r" onclick="df()">حذف</button></div><h1><span class="hl">${e(f.n)}</span></h1><div class="bar"><button class="btn g" onclick="ap('t','s')">+ قالب صغير</button><button class="btn g" onclick="ap('t','m')">+ قالب متوسط</button><button class="btn g" onclick="ap('t','l')">+ قالب كبير</button><button class="btn o" onclick="ap('c')">+ صفحة مخصصة</button><button class="btn" onclick="ai()">⇪ استيراد من Anki</button><button class="btn o" onclick="rv0()">🧠 مراجعة</button></div>`+
  f.p.map((p,i)=>`<div class="row"><b onclick="op('${p.id}')">صفحة ${i+1} · ${p.k=='t'?'قالب '+NM[p.z]:'مخصصة'} · ${p.c.filter(c=>c.q||c.a||c.im).length}/${p.c.length} مملوءة</b><button class="btn" onclick="mv(${i},-1)">▲</button><button class="btn" onclick="mv(${i},1)">▼</button><button class="btn r" onclick="dp(${i})">✕</button></div>`).join('')+
  (f.p.length?'<div class="bar"><button class="btn o" onclick="ex()">⬇ تصدير PDF للطباعة</button></div>':'<p>أضف قالبًا أو صفحة مخصصة.</p>')}
 function imgFor(c,q){const im=c.im;if(!im||!im.d)return null;if(im.s=='b'||(im.s=='q'&&q)||(im.s=='a'&&!q))return{d:im.d,m:q?(im.m||[]):[]};return null}
@@ -218,6 +218,90 @@ function ai2(){const rows=csv($('at').value),md=$('am').value,z=$('az').value,[w
  save();cm();alert('تم استيراد '+cs.length+' بطاقة في '+(F().p.length-b0)+' صفحة');R()}
 
 function toast(t){let d=$('tst');if(!d){d=document.createElement('div');d.id='tst';document.body.appendChild(d)}d.textContent=t;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',2000)}
+/* ===== وضع المراجعة بخوارزمية FSRS + مراجعة ورقية ===== */
+const DAY=864e5,MIN=6e4;
+const W=[0.40255,1.18385,3.173,15.69105,7.1949,0.5345,1.4604,0.0046,1.54575,0.1192,1.01925,1.9395,0.11,0.29605,2.2698,0.2315,2.9898,0.51655,0.6621];
+const FF=19/81,CC=-0.5,STEPS=[1,10],REL=[10],LEECH=8;
+const RV={q:[],i:0,sh:false,mx:36500,ret:.9,paper:[]};
+function rst(c){return c.r||(c.r={st:0,sp:0,s:0,d:0,due:0,last:0,lap:0})}
+const clampD=x=>Math.min(10,Math.max(1,x));
+const d0=g=>clampD(W[4]-Math.exp(W[5]*(g-1))+1);
+const retr=(t,s)=>Math.pow(1+FF*t/s,CC);
+const ivl=(r,s)=>(s/FF)*(Math.pow(r,1/CC)-1);
+function nextS(d,s,r,g){
+ if(g==1){return Math.min(Math.pow(d,-W[12])*(Math.pow(s+1,W[13])-1)*Math.exp(W[14]*(1-r))*W[11],s)}
+ const a=1+(11-d)*Math.pow(s,-W[9])*(Math.exp(W[10]*(1-r))-1)*(g==2?W[15]:1)*(g==4?W[16]:1)*Math.exp(W[8]);
+ return s*a}
+function nextD(d,g){const dp=d+(-W[6]*(g-3))*((10-d)/9);return clampD(W[7]*d0(4)+(1-W[7])*dp)}
+function rcards(f){const o=[];f.p.forEach(p=>p.c.forEach((c,i)=>{if(c.q||c.a)o.push({c,p,i})}));return o}
+function rdue(f){const now=Date.now(),a=rcards(f).filter(x=>{const r=rst(x.c);return r.st>0&&r.due<=now&&!r.sus});a.sort((x,y)=>rst(x.c).due-rst(y.c).due);return a}
+function rnew(f){return rcards(f).filter(x=>rst(x.c).st==0&&!rst(x.c).sus)}
+/* أرقام المجلد بألوان أنكي: أزرق جديد، أحمر تعلّم، أخضر مراجعة مستحقة، ورمادي محفوظ */
+function rcnt(f){const now=Date.now();let nw=0,lr=0,rv=0,kn=0,sp=0;
+ rcards(f).forEach(x=>{const r=rst(x.c);if(r.sus){sp++;return}
+  if(r.st==0)nw++;
+  else if(r.st==1||r.st==3){if(r.due<=now)lr++}
+  else{if(r.due<=now)rv++;else kn++}});
+ return{nw:Math.min(nw,f.nw==null?20:f.nw),lr,rv,kn,sp}}
+function rbad(f){const c=rcnt(f),b=(col,n,t)=>`<span title="${t}" style="display:inline-block;min-width:30px;text-align:center;font-weight:700;color:#fff;background:${col};border-radius:10px;padding:2px 8px;margin-left:4px">${n}</span>`;
+ return b('#2f7fe0',c.nw,'جديدة')+b('#e2423f',c.lr,'تعلّم / إعادة تعلّم')+b('#2e9e44',c.rv,'مراجعة مستحقة')+b('#777',c.kn,'محفوظة (مش مستحقة لسه)')+(c.sp?b('#000',c.sp,'موقوفة (عنيدة)'):'')}
+function rv0(){const f=F(),all=rcards(f);if(!all.length)return alert('مفيش بطاقات في المجلد ده');
+ m(`<h2>مراجعة: ${e(f.n)}</h2><p>${rbad(f)}</p><small>أزرق جديدة · أحمر تعلّم · أخضر مستحقة · رمادي محفوظة · أسود موقوفة</small>
+ <label>أقصى فترة بين المراجعات (بالأيام)<input id="rmx" type="number" min="1" value="${f.mx||36500}"></label>
+ <small>الافتراضي ٣٦٥٠٠ (مية سنة زي أنكي). امتحانك بعد أسبوعين؟ اكتب ١٤.</small>
+ <label>نسبة التذكّر المطلوبة (٧٠ لـ ٩٧٪)<input id="rrt" type="number" min="70" max="97" value="${Math.round((f.ret||.9)*100)}"></label>
+ <small>الافتراضي ٩٠٪. كل ما زادت، المراجعات أكتر.</small>
+ <label>بطاقات جديدة في الجلسة<input id="rnw" type="number" min="0" value="${f.nw==null?20:f.nw}"></label>
+ <div class="bar"><button class="btn g" onclick="rv1()">ابدأ</button><button class="btn o" onclick="rpp()">🖨 ورقة مراجعة للطباعة</button></div>
+ <div class="bar"><button class="btn" onclick="rpi()">إدخال نتيجة الورق</button><button class="btn r" onclick="rrs()">تصفير التقدّم</button><button class="btn" onclick="cm()">إغلاق</button></div>`)}
+function rsave(){const f=F();f.mx=Math.max(1,+$('rmx').value||36500);f.ret=Math.min(.97,Math.max(.7,(+$('rrt').value||90)/100));f.nw=Math.max(0,+$('rnw').value||0);RV.mx=f.mx;RV.ret=f.ret;save()}
+function rrs(){if(!confirm('تصفير تقدّم المراجعة لكل بطاقات المجلد؟'))return;rcards(F()).forEach(x=>delete x.c.r);save();cm();toast('اتصفّر التقدّم')}
+function rcap(d){return Math.max(1,Math.min(Math.round(d),RV.mx))}
+function fuzz(d){if(d<3)return d;const k=d<7?.15:d<20?.1:.05,r=Math.max(1,Math.round(d*k));return Math.min(RV.mx,d+Math.floor(Math.random()*(2*r+1))-r)}
+function fmt(ms){return ms<DAY?Math.max(1,Math.round(ms/MIN))+' د':(ms<30*DAY?Math.round(ms/DAY)+' يوم':(ms<365*DAY?(ms/30/DAY).toFixed(1)+' شهر':(ms/365/DAY).toFixed(1)+' سنة'))}
+function rcalc(c,g,pv){const r={...rst(c)},now=Date.now();let n=r,ms;
+ const fin=(s,d)=>{n.s=s;n.d=d;n.st=2;n.sp=0;const days=pv?rcap(ivl(RV.ret,s)):rcap(fuzz(Math.max(1,Math.round(ivl(RV.ret,s)))));ms=days*DAY;n.due=now+ms;n.last=now};
+ if(r.st==0){
+  const s=W[g-1],d=d0(g);n.s=s;n.d=d;n.last=now;
+  if(g==1){n.st=1;n.sp=0;ms=STEPS[0]*MIN}
+  else if(g==2){n.st=1;n.sp=0;ms=(STEPS[0]+STEPS[1])/2*MIN}
+  else if(g==3){n.st=1;n.sp=1;ms=STEPS[1]*MIN}
+  else{fin(s,d);return pv?{ms}:{n,ms}}
+  n.due=now+ms;return pv?{ms}:{n,ms}}
+ if(r.st==1||r.st==3){
+  const S=r.st==3?REL:STEPS;
+  if(g==1){n.sp=0;ms=S[0]*MIN}
+  else if(g==2){ms=(S.length>1&&r.sp==0?(S[0]+S[1])/2:S[Math.min(r.sp,S.length-1)])*MIN}
+  else if(g==3){if(r.sp+1<S.length){n.sp=r.sp+1;ms=S[n.sp]*MIN}else{fin(r.s||W[2],r.d||d0(3));return pv?{ms}:{n,ms}}}
+  else{fin(r.s||W[3],r.d||d0(4));return pv?{ms}:{n,ms}}
+  n.due=now+ms;return pv?{ms}:{n,ms}}
+ const t=Math.max(0,(now-r.last)/DAY),R=retr(Math.max(t,.0001),r.s);
+ const s2=nextS(r.d,r.s,R,g),d2=nextD(r.d,g);
+ if(g==1){n.lap=(r.lap||0)+1;n.s=Math.max(.1,s2);n.d=d2;n.st=3;n.sp=0;n.last=now;ms=REL[0]*MIN;n.due=now+ms;return pv?{ms}:{n,ms}}
+ fin(s2,d2);return pv?{ms}:{n,ms}}
+function rv1(){rsave();const f=F();cm();RV.q=rdue(f).concat(rnew(f).slice(0,f.nw));RV.i=0;RV.sh=false;
+ if(!RV.q.length)return alert('خلصت كل المستحق النهارده 👏');rvr()}
+function rvr(){const a=$('app');
+ if(RV.i>=RV.q.length){a.innerHTML=`<h1><span class="hl">خلصت 🎉</span></h1><p>راجعت ${RV.q.length} بطاقة.</p><div class="bar"><button class="btn g" onclick="go('f')">رجوع للمجلد</button></div>`;return}
+ const x=RV.q[RV.i],c=x.c,qm=md(c.q,imgFor(c,true)),am=md(c.a,imgFor(c,false));let btn;
+ if(RV.sh){const L=['مرة تانية','صعب','كويس','سهل'],C=['r','','g','o'];
+  btn=L.map((l,k)=>`<button class="btn ${C[k]}" style="flex:1;min-width:70px" onclick="rgr(${k+1})">${l}<br><small>${fmt(rcalc(c,k+1,1).ms)}</small></button>`).join('')}
+ else btn=`<button class="btn g" style="flex:1" onclick="RV.sh=true;rvr()">اعرض الجواب</button>`;
+ a.innerHTML=`<div class="bar"><button class="btn" onclick="go('f')">→ إنهاء</button><span>باقي ${RV.q.length-RV.i} · الحد الأقصى ${RV.mx} يوم · تذكّر ${Math.round(RV.ret*100)}٪</span></div><div class="row" style="display:block;text-align:center;font-size:20px;min-height:140px"><div class="in" style="font-weight:700">${qm.h}</div>${RV.sh?`<hr style="margin:12px 0"><div class="in" style="text-align:right">${am.h}</div>`:''}</div><div class="bar" style="position:sticky;bottom:0;background:#fff;padding:8px 0">${btn}</div>`}
+function rgr(g){const x=RV.q[RV.i],o=rcalc(x.c,g);x.c.r=o.n;
+ if(g==1&&o.n.lap>=LEECH){x.c.r.sus=1;toast('البطاقة دي بقت «عنيدة»: اتوقفت. راجع صياغتها')}
+ save();if(x.c.r.st!=2&&!x.c.r.sus&&o.ms<20*MIN)RV.q.push(x);RV.i++;RV.sh=false;rvr()}
+/* ===== مراجعة ورقية ===== */
+function rpp(){rsave();const f=F(),L=rdue(f).concat(rnew(f).slice(0,f.nw));if(!L.length)return alert('مفيش حاجة مستحقة');
+ cm();RV.paper=L.map(x=>x.c);const r=$('pr');
+ const rows=L.map((x,k)=>`<tr><td style="width:8mm">${k+1}</td><td style="padding:2mm">${md(x.c.q,imgFor(x.c,true)).h}</td><td style="width:48mm;font-size:8pt">☐ مرة تانية &nbsp; ☐ صعب<br>☐ كويس &nbsp; ☐ سهل</td></tr>`).join('');
+ const ans=L.map((x,k)=>`<tr><td style="width:8mm">${k+1}</td><td style="padding:2mm">${md(x.c.a,imgFor(x.c,false)).h}</td></tr>`).join('');
+ r.innerHTML=`<style>.pp{direction:rtl;font-size:11pt;padding:10mm}.pp table{width:100%;border-collapse:collapse}.pp td{border:.3mm solid #000;vertical-align:top}.pp h2{margin-bottom:4mm}</style><div class="pp"><h2>مراجعة: ${e(f.n)} · ${new Date().toLocaleDateString('ar-EG')}</h2><p>اقرأ السؤال، جاوب في دماغك، اقلب لورقة الأجوبة، وعلّم على مربع واحد لكل بطاقة.</p><table>${rows}</table></div><div class="pp" style="page-break-before:always"><h2>الأجوبة</h2><table>${ans}</table></div>`;
+ r.className='ms';fit(r);setTimeout(()=>window.print(),200)}
+function rpi(){const L=RV.paper;if(!L||!L.length)return alert('اطبع ورقة مراجعة الأول');rsave();
+ m(`<h2>نتيجة الورق</h2><p>اختر التقييم اللي علّمت عليه لكل بطاقة، وسيب اللي ما راجعتهوش.</p>`+L.map((c,k)=>`<div class="row" style="display:block"><b>${k+1}. ${e(String(c.q).replace(/\n/g,' ').slice(0,60))}</b><select class="pg" data-k="${k}"><option value="">—</option><option value="1">مرة تانية</option><option value="2">صعب</option><option value="3">كويس</option><option value="4">سهل</option></select></div>`).join('')+`<div class="bar"><button class="btn g" onclick="rpa()">حفظ</button><button class="btn" onclick="cm()">إغلاق</button></div>`)}
+function rpa(){let n=0;document.querySelectorAll('.pg').forEach(s=>{if(s.value==='')return;const c=RV.paper[+s.dataset.k],g=+s.value;let guard=0,o=rcalc(c,g);c.r=o.n;if(g==1&&c.r.lap>=LEECH)c.r.sus=1;
+ while(c.r.st!=2&&!c.r.sus&&guard++<6){o=rcalc(c,3);c.r=o.n}n++});save();cm();toast('اتسجّلت '+n+' بطاقة')}
 let BX=0;
 history.replaceState({r:1},'');history.pushState({r:2},'');
 addEventListener('popstate',()=>{
