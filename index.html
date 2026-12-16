@@ -41,7 +41,7 @@ textarea{min-height:90px}
 .in tr:first-child td,.in td:first-child{background:#ffe27a;font-weight:700}
 .in mark{background:#fff176;color:inherit;padding:0 .4mm}
 .in del{text-decoration:line-through}
-.in h1,.in h2,.in h3{font-size:1.25em;margin:.4mm 0;font-weight:700}
+.in h1,.in h2,.in h3{margin:.4mm 0;font-weight:700}.in h1{font-size:1.5em}.in h2{font-size:1.25em}.in h3{font-size:1.08em}
 .in blockquote{border-right:1.2mm solid #888;padding:0 2mm;margin:.6mm 0;text-align:right}
 .in hr{border:0;border-top:.4mm solid #000;margin:1.2mm 0}
 .in ul,.in ol{margin:.4mm 0;padding-right:5mm;text-align:right}
@@ -79,7 +79,7 @@ const nc=(w,h)=>({q:'',a:'',t:['','','',''],w,h,im:null});
 const go=s=>{V.s=s;R()},of=id=>{V.fid=id;go('f')},op=id=>{V.pid=id;V.sd='q';go('p')};
 function R(){const a=$('app');V.s=='h'?home(a):V.s=='f'?fold(a):page(a);fit(a);
   const g=a.querySelector('.sh'),w=$('warn');if(g&&w)w.textContent=g.scrollHeight>g.clientHeight+3?'⚠ الصفحة امتلأت: صغّر حجم بعض البطاقات أو احذف بطاقة':''}
-function fit(r){r.querySelectorAll('.in').forEach(el=>{let f=parseFloat(getComputedStyle(el).fontSize),mx=el.parentElement.clientHeight-14,g=0;while(el.scrollHeight>mx&&f>6&&g++<60){f-=.5;el.style.fontSize=f+'px'}})}
+function fit(r){r.querySelectorAll('.in').forEach(el=>{if(el.closest('.sh.cu'))return;let f=parseFloat(getComputedStyle(el).fontSize),mx=el.parentElement.clientHeight-14,g=0;while(el.scrollHeight>mx&&f>6&&g++<60){f-=.5;el.style.fontSize=f+'px'}})}
 const AS=[[2,2],[2,3],[3,2],[2,4],[3,3],[3,4],[2,6],[3,6],[6,3],[4,6],[6,4],[6,6],[6,8],[6,12]];
 const plain=t=>String(t||'').replace(/^\s*\[\d{1,2}\]:.*$/gm,'').replace(/[*=~`#>|]/g,'').replace(/^\s*-{3,}\s*$/gm,'').replace(/^\s*[-:|\s]+$/gm,'');
 function auto(c){const ex=c.im&&c.im.d?9:0,fnn=(String(c.q+'\n'+c.a).match(/^\s*\[\d{1,2}\]:.*$/gm)||[]).length;
@@ -109,7 +109,7 @@ function md(t,img){
    o+='<table>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+inl(c)+'</td>').join('')+'</tr>').join('')+'</table>';continue}
   let m;
   if(/^\s*-{3,}\s*$/.test(l)){cl();o+='<hr>'}
-  else if(m=l.match(/^\s*#{1,3}\s+(.*)$/)){cl();o+='<h2>'+inl(m[1])+'</h2>'}
+  else if(m=l.match(/^\s*(#{1,3})\s+(.*)$/)){cl();const lv=m[1].length;o+='<h'+lv+'>'+inl(m[2])+'</h'+lv+'>'}
   else if(m=l.match(/^\s*>\s?(.*)$/)){cl();o+='<blockquote>'+inl(m[1])+'</blockquote>'}
   else if(m=l.match(/^\s*(?:\[\s?\]|☐|□)\s?(.*)$/)){if(lst!='ul'){cl();o+='<ul>';lst='ul'}o+='<li class="cb">'+inl(m[1])+'</li>'}
   else if(m=l.match(/^\s*[-*•]\s+(.*)$/)){if(lst!='ul'){cl();o+='<ul>';lst='ul'}o+='<li>'+inl(m[1])+'</li>'}
@@ -127,8 +127,26 @@ function fold(a){const f=F();a.innerHTML=`<div class="bar"><button class="btn" o
 function imgFor(c,q){const im=c.im;if(!im||!im.d)return null;if(im.s=='b'||(im.s=='q'&&q)||(im.s=='a'&&!q))return{d:im.d,m:q?(im.m||[]):[]};return null}
 function card(c,i,q,pos,num){const fs=(6.5+Math.sqrt(c.w*c.h)*1.9-(q?0:.8)).toFixed(1),n=c.n,k=pos.k,r=md(q?c.q:c.a,imgFor(c,q));
  return `<div class="cd ${q?'q':'a'}" data-i="${i}" style="grid-column:${k}/span ${c.w};grid-row:${pos.r}/span ${c.h}"><div class="ch"><span>${q?'سؤال':'جواب'}</span>${c.t.slice(0,n).map(t=>`<span class="bx">${e(t)}</span>`).join('')}${num?`<span class="nm" style="margin-right:auto">${i+1}</span>`:''}</div><div class="ct"><div class="in" style="font-size:${fs}pt">${r.h}</div></div>${r.f?`<div class="fn">${e(r.f)}</div>`:''}</div>`}
-function sheet(p,sd){const q=sd=='q',E=p.c.map(eff),ps=pack(E);return `<div class="sh ${sd}" style="padding:${S.mg||0}mm">${E.map((c,i)=>card({...c,n:p.n},i,q,ps[i],p.num!==false)).join('')}</div>`}
-function page(a){const p=P();a.innerHTML=`<div class="bar"><button class="btn" onclick="go('f')">→ رجوع</button><button class="btn ${V.sd=='q'?'o':''}" onclick="V.sd='q';R()">الأسئلة</button><button class="btn ${V.sd=='a'?'g':''}" onclick="V.sd='a';R()">الأجوبة</button><button class="btn" onclick="zm(.1)">＋</button><button class="btn" onclick="zm(-.1)">－</button></div><div class="bar"><label>المربعات الفارغة <select style="width:70px;display:inline" onchange="p_n(this.value)">${[0,1,2,3,4].map(n=>`<option ${n==p.n?'selected':''}>${n}</option>`).join('')}</select></label><label><input type="checkbox" style="width:22px;display:inline;margin:0" ${p.num!==false?'checked':''} onchange="p_u(this.checked)"> ترقيم</label><label>الهامش <select style="width:80px;display:inline" onchange="S.mg=+this.value;save();R()">${[0,3,5,8].map(n=>`<option value="${n}" ${n==(S.mg||0)?'selected':''}>${n} مم</option>`).join('')}</select></label><button class="btn" onclick="bulk()">لصق متعدد</button>${p.k=='c'?'<button class="btn g" onclick="ec(-1)">+ بطاقة</button>':''}</div><div id="warn"></div><div class="pv" style="--s:${V.sc}" onclick="pc(event)"><div class="wr"><div class="sc">${sheet(p,V.sd)}</div></div></div>`}
+
+function reflow(pg){ // pg: page object inside current folder; spills extra cards to new pages right after it
+ if(pg.k!='c')return 0;const f=F(),idx=f.p.indexOf(pg);let moved=0,cur=pg,at=idx;
+ for(;;){const E=cur.c.map(eff),ps=pack(E);let cut=-1;for(let i=0;i<E.length;i++)if(ps[i].r+E[i].h-1>12){cut=i;break}
+  if(cut<0)break;if(cut==0){ // single card bigger than a page: keep alone, stop
+   if(cur.c.length>1){cut=1}else{alert('⚠ البطاقة دي أكبر من صفحة كاملة، هتتطبع صفحة لوحدها. اختصر الكلام أو الصورة.');break}}
+  const rest=cur.c.splice(cut);moved+=rest.length;const np={id:U(),k:'c',z:'',n:cur.n,num:cur.num,c:rest};f.p.splice(at+1,0,np);cur=np;at++}
+ return moved}
+function sheet(p,sd){const q=sd=='q',E=p.c.map(eff),ps=pack(E);return `<div class="sh ${sd}${p.k=='c'?' cu':''}" style="padding:${S.mg||0}mm">${E.map((c,i)=>card({...c,n:p.n},i,q,ps[i],p.num!==false)).join('')}</div>`}
+function page(a){const p=P();a.innerHTML=`<div class="bar"><button class="btn" onclick="go('f')">→ رجوع</button><button class="btn ${V.sd=='q'?'o':''}" onclick="V.sd='q';R()">الأسئلة</button><button class="btn ${V.sd=='a'?'g':''}" onclick="V.sd='a';R()">الأجوبة</button><button class="btn" onclick="zm(.1)">＋</button><button class="btn" onclick="zm(-.1)">－</button></div><div class="bar"><label>المربعات الفارغة <select style="width:70px;display:inline" onchange="p_n(this.value)">${[0,1,2,3,4].map(n=>`<option ${n==p.n?'selected':''}>${n}</option>`).join('')}</select></label><label><input type="checkbox" style="width:22px;display:inline;margin:0" ${p.num!==false?'checked':''} onchange="p_u(this.checked)"> ترقيم</label><label>الهامش <select style="width:80px;display:inline" onchange="S.mg=+this.value;save();R()">${[0,3,5,8].map(n=>`<option value="${n}" ${n==(S.mg||0)?'selected':''}>${n} مم</option>`).join('')}</select></label><button class="btn" onclick="bulk()">لصق متعدد</button><button class="btn o" onclick="chty()">⇄ غيّر نوع الصفحة</button>${p.k=='c'?'<button class="btn g" onclick="ec(-1)">+ بطاقة</button>':''}</div><div id="warn"></div><div class="pv" style="--s:${V.sc}" onclick="pc(event)"><div class="wr"><div class="sc">${sheet(p,V.sd)}</div></div></div>`}
+
+function chty(){const p=P();m(`<h2>تغيير نوع الصفحة</h2><p>البطاقات اللي كتبتها بتفضل زي ما هي. لو النوع الجديد أصغر في العدد، الزيادة تتنقل لصفحات جديدة بعد دي.</p><select id="nt"><option value="s">قالب صغير</option><option value="m">قالب متوسط</option><option value="l">قالب كبير</option><option value="c">مخصصة (الحجم تلقائي)</option></select><div class="bar"><button class="btn g" onclick="chty2()">تحويل</button><button class="btn" onclick="cm()">إغلاق</button></div>`)}
+function chty2(){const p=P(),f=F(),t=$('nt').value,filled=p.c.filter(c=>c.q||c.a||c.im||c.t.some(x=>x));
+ if(t=='c'){p.k='c';p.z='';if(filled.length)p.c=filled;p.c.forEach(c=>{c.w=0;c.h=3});const k=reflow(p);save();cm();R();toast('اتحولت لصفحة مخصصة'+(k?' ونُقلت '+k+' بطاقة لصفحة جديدة':''));return}
+ const[w,h]=SZ[t],n=NN[t],cards=(p.k=='c'?p.c.filter(c=>c.q||c.a||c.im||c.t.some(x=>x)):p.c.slice()),idx=f.p.indexOf(p);
+ const mk=a=>a.map(c=>({...c,w,h}));let first=cards.slice(0,n);while(first.length<n)first.push(nc(w,h));
+ p.k='t';p.z=t;p.c=mk(first);
+ const rest=mk(cards.slice(n));let at=idx,moved=rest.length;
+ for(let i=0;i<rest.length;i+=n){const ch=rest.slice(i,i+n);while(ch.length<n)ch.push(nc(w,h));f.p.splice(++at,0,{id:U(),k:'t',z:t,n:p.n,num:p.num,c:ch})}
+ save();cm();R();toast('اتحولت لـ '+NM[t]+(moved?' ونُقلت '+moved+' بطاقة لصفحات جديدة':''))}
 const zm=d=>{V.sc=Math.max(.2,Math.min(2,V.sc+d));R()},p_n=v=>{P().n=+v;save();R()},p_u=v=>{P().num=v;save();R()};
 const pc=ev=>{const c=ev.target.closest('.cd');if(c)ec(+c.dataset.i)};
 function m(h){const d=document.createElement('div');d.className='modal';d.id='md';d.innerHTML=`<div class="mb">${h}</div>`;document.body.appendChild(d)}
@@ -138,7 +156,7 @@ const szSel=(w,h)=>`<div class="g2" style="display:grid;grid-template-columns:1f
 let ED={im:null,ta:null};
 function ec(i){const p=P(),n=i<0,c=n?nc(0,3):p.c[i];ED={im:c.im?JSON.parse(JSON.stringify(c.im)):null,ta:'q'};
  m(`<h2>${n?'بطاقة جديدة':'تعديل البطاقة'}</h2>سؤال<textarea id="q" onfocus="ED.ta='q'" onkeydown="ent(event)">${e(c.q)}</textarea>جواب<textarea id="a" onfocus="ED.ta='a'" onkeydown="ent(event)">${e(c.a)}</textarea><div id="imz"></div>`+(p.n?`مربعات علوية<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${[0,1,2,3].slice(0,p.n).map(k=>`<input class="t" value="${e(c.t[k])}">`).join('')}</div>`:'')+(p.k=='c'?'الحجم'+szSel(c.w,c.h):'')+
- `<div class="bar"><button class="btn g" onclick="sv(${i})">حفظ</button>${n?'':`<button class="btn r" onclick="xc(${i})">${p.k=='c'?'حذف':'مسح'}</button>`}<button class="btn" onclick="cm()">إغلاق</button></div><div class="tbr" onmousedown="event.preventDefault()" ontouchstart="">${[['B','**','**'],['I','*','*'],['تظليل','==','=='],['شطب','~~','~~']].map(x=>`<button type="button" onmousedown="event.preventDefault()" onclick="wr('${x[1]}','${x[2]}')">${x[0]=='B'?'<b>B</b>':x[0]=='I'?'<i>I</i>':x[0]}</button>`).join('')}<button type="button" onclick="ln('# ')">عنوان</button><button type="button" onclick="ln('- ')">• قايمة</button><button type="button" onclick="ln('1. ')">١. قايمة</button><button type="button" onclick="ln('[ ] ')">☐ مربع</button><button type="button" onclick="ln('> ')">اقتباس</button><button type="button" onclick="hr()">— فاصل</button><button type="button" onclick="fnt()">هامش</button><button type="button" onclick="tbl()">▦ جدول</button><button type="button" onclick="pimg()">🖼 صورة</button></div><input id="pf" type="file" accept="image/*" hidden onchange="gimg(this)">`);rim()}
+ `<div class="bar"><button class="btn g" onclick="sv(${i})">حفظ</button>${n?'':`<button class="btn r" onclick="xc(${i})">${p.k=='c'?'حذف':'مسح'}</button>`}<button class="btn" onclick="cm()">إغلاق</button></div><div class="tbr" onmousedown="event.preventDefault()" ontouchstart="">${[['B','**','**'],['I','*','*'],['تظليل','==','=='],['شطب','~~','~~']].map(x=>`<button type="button" onmousedown="event.preventDefault()" onclick="wr('${x[1]}','${x[2]}')">${x[0]=='B'?'<b>B</b>':x[0]=='I'?'<i>I</i>':x[0]}</button>`).join('')}<button type="button" onclick="ln('# ')">عنوان ١</button><button type="button" onclick="ln('## ')">عنوان ٢</button><button type="button" onclick="ln('### ')">عنوان ٣</button><button type="button" onclick="ln('- ')">• قايمة</button><button type="button" onclick="ln('1. ')">١. قايمة</button><button type="button" onclick="ln('[ ] ')">☐ مربع</button><button type="button" onclick="ln('> ')">اقتباس</button><button type="button" onclick="hr()">— فاصل</button><button type="button" onclick="fnt()">هامش</button><button type="button" onclick="tbl()">▦ جدول</button><button type="button" onclick="pimg()">🖼 صورة</button></div><input id="pf" type="file" accept="image/*" hidden onchange="gimg(this)">`);rim()}
 const TA=()=>$(ED.ta||'q');
 function wr(a,b){const t=TA(),s=t.selectionStart,e2=t.selectionEnd,v=t.value,sel=v.slice(s,e2);t.value=v.slice(0,s)+a+sel+b+v.slice(e2);t.focus();const p=sel?s+a.length+sel.length+b.length:s+a.length;t.setSelectionRange(p,p)}
 function ln(pre){const t=TA(),s=t.selectionStart,v=t.value,st=v.lastIndexOf('\n',s-1)+1;t.value=v.slice(0,st)+pre+v.slice(st);t.focus();const p=s+pre.length;t.setSelectionRange(p,p)}
@@ -163,10 +181,10 @@ function rim(){const z=$('imz');if(!z)return;if(!ED.im||!ED.im.d){z.innerHTML=''
  bx.onpointerdown=ev=>{ev.preventDefault();bx.setPointerCapture(ev.pointerId);st=pt(ev);cur=document.createElement('i');cur.className='cur';bx.appendChild(cur)};
  bx.onpointermove=ev=>{if(!st)return;const p=pt(ev),x=Math.min(st[0],p[0]),y=Math.min(st[1],p[1]),w=Math.abs(p[0]-st[0]),h=Math.abs(p[1]-st[1]);cur.style.cssText=`left:${x}%;top:${y}%;width:${w}%;height:${h}%`};
  const end=ev=>{if(!st)return;const p=pt(ev),x=Math.min(st[0],p[0]),y=Math.min(st[1],p[1]),w=Math.abs(p[0]-st[0]),h=Math.abs(p[1]-st[1]);st=null;if(w>1.5&&h>1.5)ED.im.m.push([x,y,w,h]);rim()};bx.onpointerup=end;bx.onpointercancel=()=>{st=null;rim()}}
-function sv(i){const p=P(),c=i<0?nc(0,3):p.c[i];c.q=$('q').value;c.a=$('a').value;c.im=ED.im&&ED.im.d?ED.im:null;document.querySelectorAll('.t').forEach((x,k)=>c.t[k]=x.value);if(p.k=='c'){c.w=+$('w').value;c.h=+$('h').value}if(i<0)p.c.push(c);save();cm();R()}
+function sv(i){const p=P(),c=i<0?nc(0,3):p.c[i];c.q=$('q').value;c.a=$('a').value;c.im=ED.im&&ED.im.d?ED.im:null;document.querySelectorAll('.t').forEach((x,k)=>c.t[k]=x.value);if(p.k=='c'){c.w=+$('w').value;c.h=+$('h').value}if(i<0)p.c.push(c);const mv_=reflow(p);save();cm();R();if(mv_)toast('الصفحة اتملت: اتنقلت '+mv_+' بطاقة لصفحة جديدة')}
 function xc(i){const p=P();if(p.k=='c')p.c.splice(i,1);else{const c=p.c[i];c.q=c.a='';c.im=null;c.t=['','','','']}save();cm();R()}
 function bulk(){const p=P();m(`<h2>لصق متعدد</h2><p>كل سطر: سؤال | جواب</p><textarea id="bt" style="min-height:160px"></textarea>`+(p.k=='c'?'حجم البطاقات'+szSel(0,3):'')+`<div class="bar"><button class="btn g" onclick="bk2()">إضافة</button><button class="btn" onclick="cm()">إغلاق</button></div>`)}
-function bk2(){const p=P();let free=p.c.filter(c=>!c.q&&!c.a),k=0;$('bt').value.split('\n').forEach(l=>{if(!l.trim())return;const j=l.indexOf('|'),q=j<0?l:l.slice(0,j),a=j<0?'':l.slice(j+1);let c;if(p.k=='c'){c=nc(+$('w').value,+$('h').value);p.c.push(c)}else{c=free[k++];if(!c)return}c.q=q.trim();c.a=a.trim()});save();cm();R()}
+function bk2(){const p=P();let free=p.c.filter(c=>!c.q&&!c.a),k=0;$('bt').value.split('\n').forEach(l=>{if(!l.trim())return;const j=l.indexOf('|'),q=j<0?l:l.slice(0,j),a=j<0?'':l.slice(j+1);let c;if(p.k=='c'){c=nc(+$('w').value,+$('h').value);p.c.push(c)}else{c=free[k++];if(!c)return}c.q=q.trim();c.a=a.trim()});const mv_=reflow(p);save();cm();R();if(mv_)toast('اتنقلت '+mv_+' بطاقة لصفحات جديدة')}
 function nf(){const n=prompt('اسم المجلد (مثلًا: أسانيد)');if(n){const f={id:U(),n,p:[]};S.f.push(f);save();of(f.id)}}
 function rf(){const n=prompt('الاسم الجديد',F().n);if(n){F().n=n;save();R()}}
 function df(){if(confirm('حذف المجلد بكل صفحاته؟')){S.f=S.f.filter(x=>x.id!=V.fid);save();go('h')}}
