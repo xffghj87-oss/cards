@@ -35,6 +35,33 @@ textarea{min-height:90px}
 .ct{flex:1;display:flex;align-items:center;justify-content:center;padding:2mm;min-height:0;text-align:center}
 .in{font-weight:700;white-space:pre-line;line-height:1.55;width:100%}
 .a .ct{align-items:flex-start}.a .in{font-weight:400;text-align:right}
+
+.in table{border-collapse:collapse;margin:1mm auto;max-width:100%}
+.in td,.in th{border:.3mm solid #000;padding:.6mm 1.4mm;font-weight:inherit}
+.in tr:first-child td,.in td:first-child{background:#ffe27a;font-weight:700}
+.in mark{background:#fff176;color:inherit;padding:0 .4mm}
+.in del{text-decoration:line-through}
+.in h1,.in h2,.in h3{font-size:1.25em;margin:.4mm 0;font-weight:700}
+.in blockquote{border-right:1.2mm solid #888;padding:0 2mm;margin:.6mm 0;text-align:right}
+.in hr{border:0;border-top:.4mm solid #000;margin:1.2mm 0}
+.in ul,.in ol{margin:.4mm 0;padding-right:5mm;text-align:right}
+.in li.cb{list-style:none;margin-right:-5mm}
+.in li.cb:before{content:"";display:inline-block;width:3mm;height:3mm;border:.35mm solid #000;margin-left:1.5mm;vertical-align:-.4mm;background:#fff}
+.in sup{font-size:.65em;vertical-align:super;font-weight:700}
+.in code{font-family:monospace;background:#eee;padding:0 .6mm;border-radius:.6mm}
+.in .im{position:relative;display:block;margin:1.2mm auto 0;max-width:100%;width:fit-content}
+.in .im img{display:block;max-width:100%;max-height:60mm;margin:0 auto}
+.in .im i{position:absolute;background:#000;display:block}
+.fn{font-size:5.5pt;font-weight:400;border-top:.25mm solid #777;padding:.4mm 1.5mm;text-align:right;direction:rtl;white-space:pre-line}
+.in{white-space:normal!important}
+.tbr{position:sticky;bottom:0;display:flex;gap:6px;overflow-x:auto;padding:6px 2px;background:#fff;border-top:3px solid #000;margin:6px -4px 0;direction:ltr}
+.tbr button{flex:none;min-width:46px;border:3px solid #000;background:var(--y);border-radius:12px;padding:8px 10px;font-weight:700;font-size:16px}
+.tg{border-collapse:collapse;width:100%;margin:6px 0}
+.tg td{border:2px solid #000;padding:0}.tg input{margin:0;border:0;border-radius:0;width:100%;min-width:60px}
+.tg tr:first-child input,.tg td:first-child input{background:#ffe27a;font-weight:700}
+.ib{position:relative;display:inline-block;touch-action:none;max-width:100%;margin:6px 0}.ib img{display:block;max-width:100%;max-height:50vh}
+.ib i{position:absolute;background:#000;display:block}.ib i.cur{outline:3px dashed #f00}
+#tst{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#000;color:#fff;padding:10px 18px;border-radius:20px;z-index:99}
 #pr{display:none}
 #pr.ms{display:block;position:absolute;left:-99999px;top:0}
 @media print{@page{size:A4;margin:0}body>*:not(#pr){display:none!important}#pr.ms{position:static}.sh{page-break-after:always}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
@@ -45,28 +72,61 @@ const SZ={s:[2,2],m:[3,3],l:[3,6]},NN={s:18,m:8,l:4},NM={s:'صغيرة',m:'مت�
 const U=()=>Math.random().toString(36).slice(2,9),$=i=>document.getElementById(i);
 const e=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let S={f:[]};try{S=JSON.parse(localStorage.getItem('ca1'))||S}catch(x){}
-const save=()=>{try{localStorage.setItem('ca1',JSON.stringify(S))}catch(x){}};
+const save=()=>{try{localStorage.setItem('ca1',JSON.stringify(S))}catch(x){alert('المساحة امتلأت (غالبًا من الصور). اعمل نسخة احتياطية واحذف بعض الصور.')}};
 const V={s:'h',sd:'q',sc:Math.min(1,(innerWidth-36)/794)};
 const F=()=>S.f.find(x=>x.id==V.fid),P=()=>F().p.find(p=>p.id==V.pid);
-const nc=(w,h)=>({q:'',a:'',t:['','','',''],w,h});
+const nc=(w,h)=>({q:'',a:'',t:['','','',''],w,h,im:null});
 const go=s=>{V.s=s;R()},of=id=>{V.fid=id;go('f')},op=id=>{V.pid=id;V.sd='q';go('p')};
 function R(){const a=$('app');V.s=='h'?home(a):V.s=='f'?fold(a):page(a);fit(a);
   const g=a.querySelector('.sh'),w=$('warn');if(g&&w)w.textContent=g.scrollHeight>g.clientHeight+3?'⚠ الصفحة امتلأت: صغّر حجم بعض البطاقات أو احذف بطاقة':''}
 function fit(r){r.querySelectorAll('.in').forEach(el=>{let f=parseFloat(getComputedStyle(el).fontSize),mx=el.parentElement.clientHeight-14,g=0;while(el.scrollHeight>mx&&f>6&&g++<60){f-=.5;el.style.fontSize=f+'px'}})}
 const AS=[[2,2],[2,3],[3,2],[2,4],[3,3],[3,4],[2,6],[3,6],[6,3],[4,6],[6,4],[6,6],[6,8],[6,12]];
-function auto(c){for(const[w,h]of AS){const f=(6.5+Math.sqrt(w*h)*1.9)*.3528,W=w*35-5,H=h*24.75-11,ln=(t,k)=>String(t||'').split('\n').reduce((s,x)=>s+Math.max(1,Math.ceil(x.length*f*k/W)),0);
- if(Math.max(ln(c.q,.52),ln(c.a,.46))*f*1.55<=H)return{w,h}}return{w:6,h:12}}
+const plain=t=>String(t||'').replace(/^\s*\[\d{1,2}\]:.*$/gm,'').replace(/[*=~`#>|]/g,'').replace(/^\s*-{3,}\s*$/gm,'').replace(/^\s*[-:|\s]+$/gm,'');
+function auto(c){const ex=c.im&&c.im.d?9:0,fnn=(String(c.q+'\n'+c.a).match(/^\s*\[\d{1,2}\]:.*$/gm)||[]).length;
+ for(const[w,h]of AS){const f=(6.5+Math.sqrt(w*h)*1.9)*.3528,W=w*35-5,H=h*24.75-11-fnn*3,ln=(t,k)=>plain(t).split('\n').reduce((s,x)=>s+Math.max(1,Math.ceil(x.length*f*k/W)),0);
+ const qa=ln(c.q,.52)*f*1.55,aa=ln(c.a,.46)*f*1.55;
+ if(Math.max(qa,aa)+ex<=H)return{w,h}}return{w:6,h:12}}
 const eff=c=>c.w?c:{...c,...auto(c)};
 const fp=cs=>{const E=cs.map(eff),ps=pack(E);return ps.every((q,i)=>q.r+E[i].h-1<=12)};
 function pack(cs){const o=[];return cs.map(c=>{for(let r=0;;r++)for(let k=0;k<=6-c.w;k++){let ok=1;for(let y=0;y<c.h&&ok;y++)for(let x=0;x<c.w;x++)if(o[r+y]&&o[r+y][k+x]){ok=0;break}
  if(ok){for(let y=0;y<c.h;y++){o[r+y]=o[r+y]||[];for(let x=0;x<c.w;x++)o[r+y][k+x]=1}return{r:r+1,k:k+1}}}})}
+
+const FNX=[];
+function inl(s){
+ s=e(s);
+ s=s.replace(/`([^`]+)`/g,'<code>$1</code>');
+ s=s.replace(/\*\*([\s\S]+?)\*\*/g,'<b>$1</b>').replace(/==([\s\S]+?)==/g,'<mark>$1</mark>').replace(/~~([\s\S]+?)~~/g,'<del>$1</del>').replace(/\*([^*\n]+?)\*/g,'<em>$1</em>');
+ s=s.replace(/\[(\d{1,2})\](?!:)/g,'<sup>$1</sup>');
+ return s}
+function md(t,img){
+ t=String(t||'');const fn=[];
+ const L=t.split('\n').filter(l=>{const m=l.match(/^\s*\[(\d{1,2})\]:\s*(.*)$/);if(m){fn.push('['+m[1]+'] '+m[2]);return false}return true});
+ let o='',i=0,lst=null;
+ const cl=()=>{if(lst){o+='</'+lst+'>';lst=null}};
+ const cells=l=>l.trim().replace(/^\||\|$/g,'').split('|').map(x=>x.trim());
+ while(i<L.length){const l=L[i];
+  if(/^\s*\|.*\|\s*$/.test(l)){cl();const rows=[];while(i<L.length&&/^\s*\|.*\|\s*$/.test(L[i])){if(!/^\s*\|[\s:|-]+\|\s*$/.test(L[i]))rows.push(cells(L[i]));i++}
+   o+='<table>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+inl(c)+'</td>').join('')+'</tr>').join('')+'</table>';continue}
+  let m;
+  if(/^\s*-{3,}\s*$/.test(l)){cl();o+='<hr>'}
+  else if(m=l.match(/^\s*#{1,3}\s+(.*)$/)){cl();o+='<h2>'+inl(m[1])+'</h2>'}
+  else if(m=l.match(/^\s*>\s?(.*)$/)){cl();o+='<blockquote>'+inl(m[1])+'</blockquote>'}
+  else if(m=l.match(/^\s*(?:\[\s?\]|☐|□)\s?(.*)$/)){if(lst!='ul'){cl();o+='<ul>';lst='ul'}o+='<li class="cb">'+inl(m[1])+'</li>'}
+  else if(m=l.match(/^\s*[-*•]\s+(.*)$/)){if(lst!='ul'){cl();o+='<ul>';lst='ul'}o+='<li>'+inl(m[1])+'</li>'}
+  else if(m=l.match(/^\s*\d+[.)]\s+(.*)$/)){if(lst!='ol'){cl();o+='<ol>';lst='ol'}o+='<li>'+inl(m[1])+'</li>'}
+  else{cl();o+=l.trim()?'<div>'+inl(l)+'</div>':'<div style="height:.6em"></div>'}
+  i++}
+ cl();
+ if(img&&img.d)o+='<span class="im"><img src="'+img.d+'">'+(img.m||[]).map(r=>'<i style="left:'+r[0]+'%;top:'+r[1]+'%;width:'+r[2]+'%;height:'+r[3]+'%"></i>').join('')+'</span>';
+ return{h:o,f:fn.join('\n')}}
 function home(a){a.innerHTML=`<h1><span class="hl">بطاقاتي</span></h1><div class="bar"><button class="btn g" onclick="nf()">+ مجلد جديد</button><button class="btn" onclick="bk()">نسخة احتياطية</button><button class="btn" onclick="rsm()">استرجاع</button></div>`+
  (S.f.length?S.f.map(f=>`<div class="row"><b onclick="of('${f.id}')">📁 ${e(f.n)}</b><span>${f.p.length} صفحة</span></div>`).join(''):'<p>ابدأ بمجلد لكل مادة، مثل «أسانيد».</p>')}
 function fold(a){const f=F();a.innerHTML=`<div class="bar"><button class="btn" onclick="go('h')">→ رجوع</button><button class="btn" onclick="rf()">✎ اسم المجلد</button><button class="btn r" onclick="df()">حذف</button></div><h1><span class="hl">${e(f.n)}</span></h1><div class="bar"><button class="btn g" onclick="ap('t','s')">+ قالب صغير</button><button class="btn g" onclick="ap('t','m')">+ قالب متوسط</button><button class="btn g" onclick="ap('t','l')">+ قالب كبير</button><button class="btn o" onclick="ap('c')">+ صفحة مخصصة</button><button class="btn" onclick="ai()">⇪ استيراد من Anki</button></div>`+
- f.p.map((p,i)=>`<div class="row"><b onclick="op('${p.id}')">صفحة ${i+1} · ${p.k=='t'?'قالب '+NM[p.z]:'مخصصة'} · ${p.c.filter(c=>c.q||c.a).length}/${p.c.length} مملوءة</b><button class="btn" onclick="mv(${i},-1)">▲</button><button class="btn" onclick="mv(${i},1)">▼</button><button class="btn r" onclick="dp(${i})">✕</button></div>`).join('')+
+ f.p.map((p,i)=>`<div class="row"><b onclick="op('${p.id}')">صفحة ${i+1} · ${p.k=='t'?'قالب '+NM[p.z]:'مخصصة'} · ${p.c.filter(c=>c.q||c.a||c.im).length}/${p.c.length} مملوءة</b><button class="btn" onclick="mv(${i},-1)">▲</button><button class="btn" onclick="mv(${i},1)">▼</button><button class="btn r" onclick="dp(${i})">✕</button></div>`).join('')+
  (f.p.length?'<div class="bar"><button class="btn o" onclick="ex()">⬇ تصدير PDF للطباعة</button></div>':'<p>أضف قالبًا أو صفحة مخصصة.</p>')}
-function card(c,i,q,pos,num){const fs=(6.5+Math.sqrt(c.w*c.h)*1.9-(q?0:.8)).toFixed(1),n=c.n,k=pos.k;
- return `<div class="cd ${q?'q':'a'}" data-i="${i}" style="grid-column:${k}/span ${c.w};grid-row:${pos.r}/span ${c.h}"><div class="ch"><span>${q?'سؤال':'جواب'}</span>${c.t.slice(0,n).map(t=>`<span class="bx">${e(t)}</span>`).join('')}${num?`<span class="nm" style="margin-right:auto">${i+1}</span>`:''}</div><div class="ct"><div class="in" style="font-size:${fs}pt">${e(q?c.q:c.a)}</div></div></div>`}
+function imgFor(c,q){const im=c.im;if(!im||!im.d)return null;if(im.s=='b'||(im.s=='q'&&q)||(im.s=='a'&&!q))return{d:im.d,m:q?(im.m||[]):[]};return null}
+function card(c,i,q,pos,num){const fs=(6.5+Math.sqrt(c.w*c.h)*1.9-(q?0:.8)).toFixed(1),n=c.n,k=pos.k,r=md(q?c.q:c.a,imgFor(c,q));
+ return `<div class="cd ${q?'q':'a'}" data-i="${i}" style="grid-column:${k}/span ${c.w};grid-row:${pos.r}/span ${c.h}"><div class="ch"><span>${q?'سؤال':'جواب'}</span>${c.t.slice(0,n).map(t=>`<span class="bx">${e(t)}</span>`).join('')}${num?`<span class="nm" style="margin-right:auto">${i+1}</span>`:''}</div><div class="ct"><div class="in" style="font-size:${fs}pt">${r.h}</div></div>${r.f?`<div class="fn">${e(r.f)}</div>`:''}</div>`}
 function sheet(p,sd){const q=sd=='q',E=p.c.map(eff),ps=pack(E);return `<div class="sh ${sd}" style="padding:${S.mg||0}mm">${E.map((c,i)=>card({...c,n:p.n},i,q,ps[i],p.num!==false)).join('')}</div>`}
 function page(a){const p=P();a.innerHTML=`<div class="bar"><button class="btn" onclick="go('f')">→ رجوع</button><button class="btn ${V.sd=='q'?'o':''}" onclick="V.sd='q';R()">الأسئلة</button><button class="btn ${V.sd=='a'?'g':''}" onclick="V.sd='a';R()">الأجوبة</button><button class="btn" onclick="zm(.1)">＋</button><button class="btn" onclick="zm(-.1)">－</button></div><div class="bar"><label>المربعات الفارغة <select style="width:70px;display:inline" onchange="p_n(this.value)">${[0,1,2,3,4].map(n=>`<option ${n==p.n?'selected':''}>${n}</option>`).join('')}</select></label><label><input type="checkbox" style="width:22px;display:inline;margin:0" ${p.num!==false?'checked':''} onchange="p_u(this.checked)"> ترقيم</label><label>الهامش <select style="width:80px;display:inline" onchange="S.mg=+this.value;save();R()">${[0,3,5,8].map(n=>`<option value="${n}" ${n==(S.mg||0)?'selected':''}>${n} مم</option>`).join('')}</select></label><button class="btn" onclick="bulk()">لصق متعدد</button>${p.k=='c'?'<button class="btn g" onclick="ec(-1)">+ بطاقة</button>':''}</div><div id="warn"></div><div class="pv" style="--s:${V.sc}" onclick="pc(event)"><div class="wr"><div class="sc">${sheet(p,V.sd)}</div></div></div>`}
 const zm=d=>{V.sc=Math.max(.2,Math.min(2,V.sc+d));R()},p_n=v=>{P().n=+v;save();R()},p_u=v=>{P().num=v;save();R()};
@@ -75,11 +135,36 @@ function m(h){const d=document.createElement('div');d.className='modal';d.id='md
 const cm=()=>{const d=$('md');d&&d.remove()};
 const opts=(arr,v)=>arr.map(x=>`<option ${x==v?'selected':''}>${x}</option>`).join('');
 const szSel=(w,h)=>`<div class="g2" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><select id="w"><option value="0" ${w?'':'selected'}>تلقائي</option>${opts([2,3,4,5,6],w)}</select><select id="h">${opts([2,3,4,5,6,7,8,9,10,11,12],h)}</select></div><small>«تلقائي»: الحجم يناسب طول السؤال والجواب. أو اختر العرض (من ٦) × الطول (من ١٢)</small>`;
-function ec(i){const p=P(),n=i<0,c=n?nc(0,3):p.c[i];
- m(`<h2>${n?'بطاقة جديدة':'تعديل البطاقة'}</h2>سؤال<textarea id="q">${e(c.q)}</textarea>جواب<textarea id="a">${e(c.a)}</textarea>`+(p.n?`مربعات علوية<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${[0,1,2,3].slice(0,p.n).map(k=>`<input class="t" value="${e(c.t[k])}">`).join('')}</div>`:'')+(p.k=='c'?'الحجم'+szSel(c.w,c.h):'')+
- `<div class="bar"><button class="btn g" onclick="sv(${i})">حفظ</button>${n?'':`<button class="btn r" onclick="xc(${i})">${p.k=='c'?'حذف':'مسح'}</button>`}<button class="btn" onclick="cm()">إغلاق</button></div>`)}
-function sv(i){const p=P(),c=i<0?nc(0,3):p.c[i];c.q=$('q').value;c.a=$('a').value;document.querySelectorAll('.t').forEach((x,k)=>c.t[k]=x.value);if(p.k=='c'){c.w=+$('w').value;c.h=+$('h').value}if(i<0)p.c.push(c);save();cm();R()}
-function xc(i){const p=P();if(p.k=='c')p.c.splice(i,1);else{const c=p.c[i];c.q=c.a='';c.t=['','','','']}save();cm();R()}
+let ED={im:null,ta:null};
+function ec(i){const p=P(),n=i<0,c=n?nc(0,3):p.c[i];ED={im:c.im?JSON.parse(JSON.stringify(c.im)):null,ta:'q'};
+ m(`<h2>${n?'بطاقة جديدة':'تعديل البطاقة'}</h2>سؤال<textarea id="q" onfocus="ED.ta='q'" onkeydown="ent(event)">${e(c.q)}</textarea>جواب<textarea id="a" onfocus="ED.ta='a'" onkeydown="ent(event)">${e(c.a)}</textarea><div id="imz"></div>`+(p.n?`مربعات علوية<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${[0,1,2,3].slice(0,p.n).map(k=>`<input class="t" value="${e(c.t[k])}">`).join('')}</div>`:'')+(p.k=='c'?'الحجم'+szSel(c.w,c.h):'')+
+ `<div class="bar"><button class="btn g" onclick="sv(${i})">حفظ</button>${n?'':`<button class="btn r" onclick="xc(${i})">${p.k=='c'?'حذف':'مسح'}</button>`}<button class="btn" onclick="cm()">إغلاق</button></div><div class="tbr" onmousedown="event.preventDefault()" ontouchstart="">${[['B','**','**'],['I','*','*'],['تظليل','==','=='],['شطب','~~','~~']].map(x=>`<button type="button" onmousedown="event.preventDefault()" onclick="wr('${x[1]}','${x[2]}')">${x[0]=='B'?'<b>B</b>':x[0]=='I'?'<i>I</i>':x[0]}</button>`).join('')}<button type="button" onclick="ln('# ')">عنوان</button><button type="button" onclick="ln('- ')">• قايمة</button><button type="button" onclick="ln('1. ')">١. قايمة</button><button type="button" onclick="ln('[ ] ')">☐ مربع</button><button type="button" onclick="ln('> ')">اقتباس</button><button type="button" onclick="hr()">— فاصل</button><button type="button" onclick="fnt()">هامش</button><button type="button" onclick="tbl()">▦ جدول</button><button type="button" onclick="pimg()">🖼 صورة</button></div><input id="pf" type="file" accept="image/*" hidden onchange="gimg(this)">`);rim()}
+const TA=()=>$(ED.ta||'q');
+function wr(a,b){const t=TA(),s=t.selectionStart,e2=t.selectionEnd,v=t.value,sel=v.slice(s,e2);t.value=v.slice(0,s)+a+sel+b+v.slice(e2);t.focus();const p=sel?s+a.length+sel.length+b.length:s+a.length;t.setSelectionRange(p,p)}
+function ln(pre){const t=TA(),s=t.selectionStart,v=t.value,st=v.lastIndexOf('\n',s-1)+1;t.value=v.slice(0,st)+pre+v.slice(st);t.focus();const p=s+pre.length;t.setSelectionRange(p,p)}
+function hr(){const t=TA(),s=t.selectionStart,v=t.value,pre=(s&&v[s-1]!='\n')?'\n':'';t.value=v.slice(0,s)+pre+'---\n'+v.slice(s);t.focus();const p=s+pre.length+4;t.setSelectionRange(p,p)}
+function fnt(){const t=TA(),v=t.value,used=[...v.matchAll(/\[(\d{1,2})\]:/g)].length+1,s=t.selectionStart,e2=t.selectionEnd,sel=v.slice(s,e2),tag='['+used+']';t.value=v.slice(0,e2)+tag+v.slice(e2)+'\n'+tag+': ';t.focus();const p=t.value.length;t.setSelectionRange(p,p)}
+function ent(ev){if(ev.key!='Enter'||ev.shiftKey)return;const t=ev.target,s=t.selectionStart,v=t.value,st=v.lastIndexOf('\n',s-1)+1,line=v.slice(st,s);
+ let m=line.match(/^(\s*)(\[ \]|[-*•]|(\d+)[.)])\s?(.*)$/);if(!m||t.selectionEnd!=s)return;
+ ev.preventDefault();
+ if(!m[4].trim()){t.value=v.slice(0,st)+v.slice(s);t.setSelectionRange(st,st);return}
+ const nx=m[3]?(+m[3]+1)+'. ':(m[2]=='[ ]'?'[ ] ':m[2]+' '),ins='\n'+m[1]+nx;t.value=v.slice(0,s)+ins+v.slice(s);const p=s+ins.length;t.setSelectionRange(p,p)}
+function tbl(){const t=TA(),v=t.value,s=t.selectionStart;TB={r:3,c:3,d:[['','',''],['','',''],['','','']]};tgo(s)}
+let TB=null,TS=0;
+function tgo(s){TS=s;const d=$('md');if(!$('tbm')){const x=document.createElement('div');x.id='tbm';x.className='modal';x.style.zIndex=11;x.innerHTML='<div class="mb"></div>';document.body.appendChild(x)}trn()}
+function trn(){$('tbm').firstChild.innerHTML=`<h2>جدول</h2><div class="bar"><button class="btn" onclick="tadd('r')">+ صف</button><button class="btn" onclick="tadd('c')">+ عمود</button><button class="btn r" onclick="tdel('r')">- صف</button><button class="btn r" onclick="tdel('c')">- عمود</button></div><div style="overflow:auto"><table class="tg">${TB.d.map((r,y)=>'<tr>'+r.map((c,x)=>`<td><input value="${e(c)}" oninput="TB.d[${y}][${x}]=this.value"></td>`).join('')+'</tr>').join('')}</table></div><div class="bar"><button class="btn g" onclick="tok()">إدراج</button><button class="btn" onclick="$('tbm').remove()">إلغاء</button></div>`}
+function tadd(k){if(k=='r')TB.d.push(TB.d[0].map(()=>''));else TB.d.forEach(r=>r.push(''));trn()}
+function tdel(k){if(k=='r'&&TB.d.length>1)TB.d.pop();else if(k=='c'&&TB.d[0].length>1)TB.d.forEach(r=>r.pop());trn()}
+function tok(){const t=TA(),v=t.value,w=TB.d[0].length,row=r=>'| '+r.map(x=>(x||' ').replace(/\|/g,'/')).join(' | ')+' |',txt=[row(TB.d[0]),'|'+Array(w).fill('---').join('|')+'|',...TB.d.slice(1).map(row)].join('\n'),pre=(TS&&v[TS-1]!='\n')?'\n':'';t.value=v.slice(0,TS)+pre+txt+'\n'+v.slice(TS);$('tbm').remove();t.focus()}
+function pimg(){$('pf').click()}
+function gimg(inp){const f=inp.files[0];if(!f)return;if(!/^image\//.test(f.type)){alert('اختر صورة فقط');return}const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);ED.im={d:cv.toDataURL('image/jpeg',.8),s:ED.im?ED.im.s:'b',m:ED.im?ED.im.m:[]};rim()};im.src=r.result};r.readAsDataURL(f);inp.value=''}
+function rim(){const z=$('imz');if(!z)return;if(!ED.im||!ED.im.d){z.innerHTML='';return}const im=ED.im;z.innerHTML=`<div>الصورة تظهر في: <select onchange="ED.im.s=this.value"><option value="q" ${im.s=='q'?'selected':''}>السؤال فقط</option><option value="a" ${im.s=='a'?'selected':''}>الجواب فقط</option><option value="b" ${im.s=='b'?'selected':''}>السؤال والجواب معًا</option></select></div><small>اسحب بإصبعك على الصورة لرسم مستطيل أسود يخفي حتة (يظهر في السؤال بس، والجواب يظهر الصورة نضيفة).</small><div class="ib" id="ibx"><img src="${im.d}" draggable="false">${(im.m||[]).map(r=>`<i style="left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%"></i>`).join('')}</div><div class="bar"><button class="btn" onclick="ED.im.m.pop();rim()">تراجع عن مستطيل</button><button class="btn" onclick="ED.im.m=[];rim()">مسح المستطيلات</button><button class="btn r" onclick="ED.im=null;rim()">حذف الصورة</button></div>`;
+ const bx=$('ibx');let st=null,cur=null;const pt=ev=>{const r=bx.getBoundingClientRect();return[Math.max(0,Math.min(100,(ev.clientX-r.left)/r.width*100)),Math.max(0,Math.min(100,(ev.clientY-r.top)/r.height*100))]};
+ bx.onpointerdown=ev=>{ev.preventDefault();bx.setPointerCapture(ev.pointerId);st=pt(ev);cur=document.createElement('i');cur.className='cur';bx.appendChild(cur)};
+ bx.onpointermove=ev=>{if(!st)return;const p=pt(ev),x=Math.min(st[0],p[0]),y=Math.min(st[1],p[1]),w=Math.abs(p[0]-st[0]),h=Math.abs(p[1]-st[1]);cur.style.cssText=`left:${x}%;top:${y}%;width:${w}%;height:${h}%`};
+ const end=ev=>{if(!st)return;const p=pt(ev),x=Math.min(st[0],p[0]),y=Math.min(st[1],p[1]),w=Math.abs(p[0]-st[0]),h=Math.abs(p[1]-st[1]);st=null;if(w>1.5&&h>1.5)ED.im.m.push([x,y,w,h]);rim()};bx.onpointerup=end;bx.onpointercancel=()=>{st=null;rim()}}
+function sv(i){const p=P(),c=i<0?nc(0,3):p.c[i];c.q=$('q').value;c.a=$('a').value;c.im=ED.im&&ED.im.d?ED.im:null;document.querySelectorAll('.t').forEach((x,k)=>c.t[k]=x.value);if(p.k=='c'){c.w=+$('w').value;c.h=+$('h').value}if(i<0)p.c.push(c);save();cm();R()}
+function xc(i){const p=P();if(p.k=='c')p.c.splice(i,1);else{const c=p.c[i];c.q=c.a='';c.im=null;c.t=['','','','']}save();cm();R()}
 function bulk(){const p=P();m(`<h2>لصق متعدد</h2><p>كل سطر: سؤال | جواب</p><textarea id="bt" style="min-height:160px"></textarea>`+(p.k=='c'?'حجم البطاقات'+szSel(0,3):'')+`<div class="bar"><button class="btn g" onclick="bk2()">إضافة</button><button class="btn" onclick="cm()">إغلاق</button></div>`)}
 function bk2(){const p=P();let free=p.c.filter(c=>!c.q&&!c.a),k=0;$('bt').value.split('\n').forEach(l=>{if(!l.trim())return;const j=l.indexOf('|'),q=j<0?l:l.slice(0,j),a=j<0?'':l.slice(j+1);let c;if(p.k=='c'){c=nc(+$('w').value,+$('h').value);p.c.push(c)}else{c=free[k++];if(!c)return}c.q=q.trim();c.a=a.trim()});save();cm();R()}
 function nf(){const n=prompt('اسم المجلد (مثلًا: أسانيد)');if(n){const f={id:U(),n,p:[]};S.f.push(f);save();of(f.id)}}
@@ -113,6 +198,18 @@ function ai2(){const rows=csv($('at').value),md=$('am').value,z=$('az').value,[w
  if(!cs.length)return alert('ما لقيتش بطاقات في النص');
  if(z=='x'){let cur=[];const pg=[];cs.forEach(c=>{const t=cur.concat(c);if(fp(t)||!cur.length)cur=t;else{pg.push(cur);cur=[c]}});if(cur.length)pg.push(cur);pg.forEach(c=>F().p.push({id:U(),k:'c',z:'',n:3,num:true,c}))}else for(let i=0;i<cs.length;i+=n)F().p.push({id:U(),k:'t',z,n:3,num:true,c:Array.from({length:n},(_,k)=>cs[i+k]||nc(w,h))});
  save();cm();alert('تم استيراد '+cs.length+' بطاقة في '+(F().p.length-b0)+' صفحة');R()}
+
+function toast(t){let d=$('tst');if(!d){d=document.createElement('div');d.id='tst';document.body.appendChild(d)}d.textContent=t;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',2000)}
+let BX=0;
+history.replaceState({r:1},'');history.pushState({r:2},'');
+addEventListener('popstate',()=>{
+ history.pushState({r:2},'');
+ const tb=$('tbm');if(tb){tb.remove();return}
+ const md_=$('md');if(md_){md_.remove();return}
+ if(V.s=='p'){go('f');return}
+ if(V.s=='f'){go('h');return}
+ if(Date.now()-BX<2000){history.go(-2);return}
+ BX=Date.now();toast('اضغط رجوع مرة تانية للخروج')});
 R();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
