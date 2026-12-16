@@ -119,7 +119,7 @@ function md(t,img){
  cl();
  if(img&&img.d)o+='<span class="im"><img src="'+img.d+'">'+(img.m||[]).map(r=>'<i style="left:'+r[0]+'%;top:'+r[1]+'%;width:'+r[2]+'%;height:'+r[3]+'%"></i>').join('')+'</span>';
  return{h:o,f:fn.join('\n')}}
-function home(a){a.innerHTML=`<h1><span class="hl">بطاقاتي</span></h1><div class="bar"><button class="btn g" onclick="nf()">+ مجلد جديد</button><button class="btn" onclick="bk()">نسخة احتياطية</button><button class="btn" onclick="rsm()">استرجاع</button></div>`+
+function home(a){a.innerHTML=`<h1><span class="hl">بطاقاتي</span></h1><div class="bar"><button class="btn g" onclick="nf()">+ مجلد جديد</button><button class="btn" onclick="bk()">نسخة احتياطية</button><button class="btn" onclick="rsm()">استرجاع</button><button class="btn o" onclick="pk0()">⇪ استيراد colpkg</button></div>`+
  (S.f.length?S.f.map(f=>`<div class="row"><b onclick="of('${f.id}')">📁 ${e(f.n)}</b><span>${f.p.length} صفحة</span><span>${rbad(f)}</span></div>`).join(''):'<p>ابدأ بمجلد لكل مادة، مثل «أسانيد».</p>')}
 function fold(a){const f=F();a.innerHTML=`<div class="bar"><button class="btn" onclick="go('h')">→ رجوع</button><button class="btn" onclick="rf()">✎ اسم المجلد</button><button class="btn r" onclick="df()">حذف</button></div><h1><span class="hl">${e(f.n)}</span></h1><div class="bar"><button class="btn g" onclick="ap('t','s')">+ قالب صغير</button><button class="btn g" onclick="ap('t','m')">+ قالب متوسط</button><button class="btn g" onclick="ap('t','l')">+ قالب كبير</button><button class="btn o" onclick="ap('c')">+ صفحة مخصصة</button><button class="btn" onclick="ai()">⇪ استيراد من Anki</button><button class="btn o" onclick="rv0()">🧠 مراجعة</button></div>`+
  f.p.map((p,i)=>`<div class="row"><b onclick="op('${p.id}')">صفحة ${i+1} · ${p.k=='t'?'قالب '+NM[p.z]:'مخصصة'} · ${p.c.filter(c=>c.q||c.a||c.im).length}/${p.c.length} مملوءة</b><button class="btn" onclick="mv(${i},-1)">▲</button><button class="btn" onclick="mv(${i},1)">▼</button><button class="btn r" onclick="dp(${i})">✕</button></div>`).join('')+
@@ -217,6 +217,32 @@ function ai2(){const rows=csv($('at').value),md=$('am').value,z=$('az').value,[w
  if(z=='x'){let cur=[];const pg=[];cs.forEach(c=>{const t=cur.concat(c);if(fp(t)||!cur.length)cur=t;else{pg.push(cur);cur=[c]}});if(cur.length)pg.push(cur);pg.forEach(c=>F().p.push({id:U(),k:'c',z:'',n:3,num:true,c}))}else for(let i=0;i<cs.length;i+=n)F().p.push({id:U(),k:'t',z,n:3,num:true,c:Array.from({length:n},(_,k)=>cs[i+k]||nc(w,h))});
  save();cm();alert('تم استيراد '+cs.length+' بطاقة في '+(F().p.length-b0)+' صفحة');R()}
 
+/* ===== استيراد colpkg / apkg ===== */
+const LIBS=['https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js','https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js','https://cdn.jsdelivr.net/npm/fzstd@0.1.1/umd/index.js'];
+const lib=u=>new Promise((ok,no)=>{if(document.querySelector('script[src="'+u+'"]'))return ok();const t=document.createElement('script');t.src=u;t.onload=ok;t.onerror=()=>{t.remove();no(new Error('محتاج إنترنت أول مرة'))};document.head.appendChild(t)});
+let PK=null;
+function pk0(){m(`<h2>استيراد من Anki (colpkg / apkg)</h2><p>اختار الملف، وبعدين علّم على الرزم اللي عاوزها.</p><input type="file" accept=".colpkg,.apkg" onchange="pk1(this.files[0])"><div id="pkz"></div><button class="btn" onclick="cm()">إغلاق</button>`)}
+function pkcards(notes){const o={};notes.forEach(([did,ord,flds])=>{const f=String(flds).split('\x1f');let q,a;
+ if(/\{\{c\d+::/.test(f[0])){const x=[];q=cl(f[0].replace(/\{\{c(\d+)::([\s\S]*?)(?:::([\s\S]*?))?\}\}/g,(_,n,t,h)=>{if(+n==ord+1){x.push(cl(t));return h?'['+h+']':'……'}return t}));a=x.join('، ')}
+ else{const front=cl(f[0]||''),back=f.slice(1).map(v=>cl(v)).filter(Boolean).join('\n');[q,a]=ord==1?[cl(f[1]||''),front]:[front,back]}
+ if(q||a)(o[did]=o[did]||[]).push([q,a])});return o}
+async function pk1(file){const z=$('pkz');if(!file)return;z.textContent='جاري القراءة…';
+ try{for(const u of LIBS)await lib(u);
+  const zip=await JSZip.loadAsync(file),n=['collection.anki21b','collection.anki21','collection.anki2'].find(x=>zip.file(x));
+  if(!n)throw new Error('الملف مش مجموعة Anki');
+  let buf=await zip.file(n).async('uint8array');if(n.endsWith('b'))buf=fzstd.decompress(buf);
+  const SQL=await initSqlJs({locateFile:f=>'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/'+f}),db=new SQL.Database(buf),Q=q=>(db.exec(q)[0]||{values:[]}).values;
+  const names={};if(Q("select 1 from sqlite_master where name='decks'").length)Q('select id,name from decks not indexed').forEach(r=>names[r[0]]=String(r[1]).replace(/\x1f/g,' › '));
+  else Object.values(JSON.parse(Q('select decks from col')[0][0])).forEach(d=>names[d.id]=d.name.replace(/::/g,' › '));
+  PK={names,d:pkcards(Q('select case when c.odid>0 then c.odid else c.did end,c.ord,n.flds from cards c join notes n on n.id=c.nid order by n.id,c.ord'))};db.close();
+  z.innerHTML='<div class="bar"><button class="btn" onclick="document.querySelectorAll(\'.pkd\').forEach(x=>x.checked=true)">علّم الكل</button></div>'+Object.keys(PK.d).map(id=>`<label style="display:flex;gap:8px"><input type="checkbox" class="pkd" value="${id}" style="width:22px">${e(names[id]||'بدون اسم')} (${PK.d[id].length})</label>`).join('')+'<button class="btn g" onclick="pk2()">استورد المحدد</button>'
+ }catch(x){z.textContent='⚠ ما عرفتش أقرا الملف: '+x.message}}
+function pk2(){const ids=[...document.querySelectorAll('.pkd:checked')].map(x=>x.value);if(!ids.length)return alert('علّم على رزمة واحدة على الأقل');
+ const old=S.f.length;let total=0;
+ ids.forEach(id=>{const pages=[];let cur=[];PK.d[id].forEach(([q,a])=>{const c=nc(0,3);c.q=q;c.a=a;total++;const t=cur.concat(c);if(!cur.length||fp(t))cur=t;else{pages.push(cur);cur=[c]}});if(cur.length)pages.push(cur);
+  S.f.push({id:U(),n:PK.names[id]||'مستورد',p:pages.map(c=>({id:U(),k:'c',z:'',n:3,num:true,c}))})});
+ try{localStorage.setItem('ca1',JSON.stringify(S))}catch(x){S.f.length=old;return alert('المساحة مش مكفية. علّم على رزم أقل.')}
+ cm();R();toast('اتستورد '+total+' بطاقة في '+ids.length+' مجلد')}
 function toast(t){let d=$('tst');if(!d){d=document.createElement('div');d.id='tst';document.body.appendChild(d)}d.textContent=t;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',2000)}
 /* ===== وضع المراجعة بخوارزمية FSRS + مراجعة ورقية ===== */
 const DAY=864e5,MIN=6e4;
